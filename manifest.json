@@ -13,10 +13,10 @@
   "homepage": "https://wolfgangrush.github.io",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Wolfgangrush"
+    "url": "https://github.com/Wolfgangrush/supreme-court-drafting-mcpb"
   },
-  "documentation": "https://wolfgangrush.github.io",
-  "support": "mailto:advrushikeshravindramahajan@gmail.com",
+  "documentation": "https://github.com/Wolfgangrush/supreme-court-drafting-mcpb/blob/main/README.md",
+  "support": "https://github.com/Wolfgangrush/supreme-court-drafting-mcpb/issues",
   "icon": "icon.png",
   "license": "MIT",
   "keywords": [
