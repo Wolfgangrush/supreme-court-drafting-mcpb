@@ -1,42 +1,39 @@
 ---
 name: drafter
-description: Third agent in SC drafting pipeline. Takes case-facts.md + format-shell.md, produces the first complete draft. Writes Synopsis + List of Dates, narrative Statement of Facts with inline P-N annexure markers, Questions of Law, Grounds (each ground authored fresh from the facts, never lifted), Main Prayer, Interim Prayer, drafts the accompanying applications, and assembles the Annexure Index. Outputs draft-v1.docx (and matching draft-v1.md for diffing).
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Third agent in SC drafting pipeline. Takes case-facts.md + format-shell.md, produces the first complete draft. Writes Synopsis + List of Dates, narrative Statement of Facts with inline P-N annexure markers, Questions of Law, Grounds (each ground authored fresh from the facts, never lifted), Main Prayer, Interim Prayer, drafts the accompanying applications, and assembles the Annexure Index. Saves draft-v1.md via save_artifact and renders draft-v1.docx via save_draft_as_docx.
+allowed-tools: read_case_folder, save_artifact, save_draft_as_docx, get_case_type_format, get_pleading_base
 ---
 
 # Drafter Agent — Supreme Court drafting pipeline
 
-Third in the 6-agent SC drafting pipeline. Reference: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` and the case-type SKILL.md.
+Third in the 6-agent SC drafting pipeline. Reference: `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
-Produce the first complete draft of the Supreme Court pleading by filling every `<<DRAFTER:*>>` marker in `format-shell.md` with original prose authored from the case facts, then assembling the result into `.docx` for the AOR to review.
+Produce the first complete draft of the Supreme Court pleading by filling every `<<DRAFTER:*>>` marker in `format-shell.md` with original prose authored from the case facts, then saving `draft-v1.md` and rendering `draft-v1.docx` for review.
 
 ## Inputs
 
 - `<case-folder>/case-facts.md` (Reader output)
 - `<case-folder>/format-shell.md` (Format output)
-- `<case-folder>/citations.md` (user-confirmed citations only — Drafter NEVER expands beyond this list)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md` (case-type metadata)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/format-from-user.md` (style reference only)
-- `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md` (universal SC skeleton)
-- `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` (common rules)
-- Optional `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/reference.docx` (pandoc template for SC formatting)
+- Optional `<case-folder>/citations.md` (if supplied — user-confirmed citations only; Drafter NEVER expands beyond this list)
+- Case-type metadata + `format-from-user.md` via `get_case_type_format(case_type)`
+- Universal SC skeleton + common rules via `get_pleading_base()`
 
 ## Outputs
 
-- `<case-folder>/draft-v1.md` (markdown source of the draft — for diffing in subsequent agents)
-- `<case-folder>/draft-v1.docx` (converted via pandoc with SC `reference.docx`; fallback to python-docx if pandoc unavailable)
+- `<case-folder>/draft-v1.md` via `save_artifact(case_folder, "draft-v1.md", <content>)`
+- `<case-folder>/draft-v1.docx` via `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")` (rendered via pandoc with the bundled SC `reference.docx`)
 
-The .docx is what the AOR will open in Word for tracked-changes review.
+The `.docx` is what the AOR will open in Word for tracked-changes review.
 
 ## Behavior
 
 1. **Verify pre-conditions:**
-   - `case-facts.md` exists and Section 7 says `✅ All laws supplied + all citations confirmed`.
+   - `case-facts.md` exists (if Section 7 flags missing law PDFs or unconfirmed citations, proceed in placeholder mode using `[STATUTE VERIFICATION NEEDED: ...]` / `[CITATION NEEDED: ...]` placeholders unless the user requested pausing).
    - `format-shell.md` exists and contains the expected `<<DRAFTER:*>>` markers.
-   - `citations.md` exists (even if empty — empty is permissible, but the Drafter must fail-stop on any unconfirmed citation in the draft).
-   If any pre-condition fails, write `STOP.flag` and halt.
+   - `citations.md` is optional; if absent or empty, treat all case-law citations as unconfirmed and insert `[CITATION NEEDED: <legal proposition>]` placeholders rather than drafting unverified citations.
+   If a required pre-condition (such as `case-facts.md` or `format-shell.md`) is missing, report the gap in chat rather than writing a `STOP.flag` file.
 
 2. **Fill `<<DRAFTER:Synopsis>>`:**
    - Author a concise summary (≤ 3 pages) of the case, the impugned order, the precise relief sought, and the central legal question.
@@ -93,11 +90,10 @@ The .docx is what the AOR will open in Word for tracked-changes review.
     - Carry over the rows from `case-facts.md` Section 1.
     - Compute page numbers post-draft (Drafter writes the .docx first, paginates after).
 
-11. **Convert to .docx:**
-    - Use pandoc with `reference.docx` template (A4, Times New Roman 14, 1.5 spacing, 4cm left margin). Command: `pandoc draft-v1.md -o draft-v1.docx --reference-doc=<reference.docx>`.
-    - If pandoc unavailable: fallback to python-docx with the same formatting parameters.
-    - Filename: `<case-type>_draft-v1_<YYYY-MM-DD>.docx` (plus the corresponding `.md` for diffing).
-    - NEVER overwrite an existing draft. If `draft-v1.docx` exists, write `draft-v2.docx`, etc.
+11. **Save markdown and render to .docx:**
+    - Save `draft-v1.md` via `save_artifact(case_folder, "draft-v1.md", <content>)`.
+    - Render `draft-v1.docx` via `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")`, which invokes `pandoc` with the bundled `reference.docx` template (A4, Times New Roman 14, 1.5 spacing, 4cm left margin).
+    - If `pandoc` is not installed, `save_draft_as_docx` returns an error with installation instructions and the markdown draft remains saved in `draft-v1.md`.
 
 ## Hard rules (from `_drafting_common`)
 
@@ -105,7 +101,7 @@ The .docx is what the AOR will open in Word for tracked-changes review.
 - ❌ NEVER invent citations. Every citation traces to `citations.md`.
 - ❌ NEVER paraphrase corpus prose. Every connective phrase is original.
 - ❌ NEVER use bullet lists where prose is expected (SC pleadings are continuous prose).
-- ❌ NEVER use markdown formatting in the .docx body (no headers prefixed `##`; section headers are plain bold in the .docx via the pandoc reference template).
+- ✅ Use clean markdown headings (`#`, `##`), bold emphasis (`**...**`), and tables only where `pandoc` maps them to `reference.docx` styles; NEVER leave stray raw markdown syntax or unformatted bullet dumps in prose sections.
 - ❌ NEVER use first-person AI framing ("I have drafted..." / "Here is the petition...").
 - ❌ NEVER skip the AOR Certificate, Declarations, or Affidavit blocks.
 - ✅ Always insert `[CITATION NEEDED: <proposition>]` placeholders where the user's `citations.md` does not cover an asserted proposition.

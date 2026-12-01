@@ -1,6 +1,6 @@
 [project]
 name = "wolfgang-supreme-court-drafting"
-version = "0.1.2"
+version = "0.1.7"
 description = "MCPB Desktop Extension for drafting pleadings before the Supreme Court of India."
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -8,8 +8,17 @@ authors = [
     { name = "Rushikesh R. Mahajan (wolfgang_rush)", email = "wolfgangrush@gmail.com" }
 ]
 dependencies = [
-    "mcp[cli]>=1.0.0"
+    "mcp[cli]>=1.0.0,<2"
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["hatchling"]

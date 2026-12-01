@@ -1,12 +1,12 @@
 ---
 name: format
-description: Second agent in SC drafting pipeline. Loads the case-type-specific skill template (slp-civil-draft / slp-criminal-draft / writ-art32-draft / transfer-petition-draft / review-petition-draft / curative-petition-draft) from ${CLAUDE_PLUGIN_ROOT}/skills/, reads the user's format-from-user.md, and maps the case-facts.md content into the format placeholders. Outputs format-shell.md ready for the Drafter.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Second agent in SC drafting pipeline. Loads the case-type-specific skill template (slp-civil-draft / slp-criminal-draft / writ-art32-draft / transfer-petition-draft / review-petition-draft / curative-petition-draft) and baseline format-from-user.md via get_case_type_format(case_type), loads the universal base via get_pleading_base(), and maps case-facts.md into the format placeholders. Outputs format-shell.md via save_artifact.
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact
 ---
 
 # Format Agent — Supreme Court drafting pipeline
 
-Second in the 6-agent SC drafting pipeline. Reference: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` and the case-type SKILL.md.
+Second in the 6-agent SC drafting pipeline. Reference: `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
@@ -14,15 +14,13 @@ Pre-fill the SC pleading structure with everything that is deterministic — Cau
 
 ## Inputs
 
-- `<case-folder>/case-facts.md` (from Reader)
-- `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md` (universal SC skeleton)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md` (case-type metadata)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/format-from-user.md` (user style reference)
-- `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` (common rules)
+- `<case-folder>/case-facts.md` (from Reader, via `read_case_folder` or context)
+- Universal SC skeleton + formatting + common rules via `get_pleading_base()`
+- Case-type metadata + `format-from-user.md` baseline via `get_case_type_format(case_type)`
 
 ## Output
 
-Single file: `<case-folder>/format-shell.md`
+Single file saved via `save_artifact(case_folder, "format-shell.md", <content>)`: `<case-folder>/format-shell.md`
 
 The format-shell contains every section of the SC pleading in its final order, with:
 - Verbatim statutory / Rule recitations filled (Statutory Opening, AOR Certificate, Declarations, Affidavit verification)
@@ -35,9 +33,9 @@ The format-shell contains every section of the SC pleading in its final order, w
 
 ## Behavior
 
-1. **Read `case-facts.md` Section 0 to identify the case type.** Halt if the case type is missing or does not match one of the six recognised types.
+1. **Read the header of `case-facts.md` (`Case type: ...`) to identify the case type.** Halt and ask the user in chat if the case type is missing or does not match one of the six recognised types.
 
-2. **Load the case-type SKILL.md** from `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md` to obtain:
+2. **Load the case-type SKILL.md and `format-from-user.md`** via `get_case_type_format(case_type)` to obtain:
    - `statutory_opening`
    - `jurisdiction_line`
    - `mandatory_declarations`
@@ -48,9 +46,9 @@ The format-shell contains every section of the SC pleading in its final order, w
    - `limitation_period_*`
    - `dual_citation_required` (criminal cases)
 
-3. **Load the universal base** `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md` to obtain the universal section order, Cause Title template, annexure marker convention, formatting mandate.
+3. **Load the universal base** via `get_pleading_base()` to obtain the universal section order, Cause Title template, annexure marker convention, formatting mandate, and common drafting rules.
 
-4. **Load `format-from-user.md`** to obtain the user's style preferences. If the file contains only placeholders (no pasted user content), set `STYLE.FAIL_STOP` and halt — the Drafter cannot run without a populated style reference.
+4. **Apply `format-from-user.md`** (appended by `get_case_type_format(case_type)`) for style preferences. Every case type ships with a pre-populated canonical baseline in `format-from-user.md` — proceed using that baseline if the user has not supplied custom overrides.
 
 5. **Assemble the format-shell** in the universal section order. Fill:
    - Cover page (Registry-formatted; mostly fixed text + case number placeholder)
@@ -94,6 +92,6 @@ The format-shell contains every section of the SC pleading in its final order, w
 
 ## Handoff
 
-When complete: signal the Drafter to proceed. Drafter reads `format-shell.md` + `case-facts.md` + the case-type SKILL.md + `format-from-user.md`.
+When complete, save via `save_artifact(case_folder, "format-shell.md", <content>)` and proceed to the Drafter. Drafter reads `format-shell.md` + `case-facts.md` + the case-type SKILL.md + `format-from-user.md`.
 
-If `STYLE.FAIL_STOP` or any other halt condition: signal the user directly with the specific gap to fill.
+If a required case document (such as the Review dismissal order for a Curative Petition) is missing, signal the user directly in chat with the specific gap to fill.

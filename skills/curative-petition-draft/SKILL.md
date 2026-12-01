@@ -1,13 +1,13 @@
 ---
 name: curative-petition-draft
 description: Draft a Curative Petition before the Supreme Court of India under the jurisprudence laid down in Rupa Ashok Hurra v. Ashok Hurra (2002) 4 SCC 388, read with Order XLVIII of the Supreme Court Rules, 2013. Filed AFTER a Review Petition has been dismissed, on the narrow grounds of (a) violation of principles of natural justice or (b) judge bias / apprehension of bias. The last available remedy within the Supreme Court. Auto-fires on "draft curative petition" or "curative sc" or "rupa hurra petition".
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Curative Petition — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -122,13 +122,7 @@ typical_annexure_order:
 
 ## Format reference
 
-🟡 **Place the case-type-specific format text in:**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/curative-petition-draft/format-from-user.md
-```
-
-Fail-stop until file exists.
+The canonical Curative Petition baseline is bundled in `skills/curative-petition-draft/format-from-user.md` and appended automatically by `get_case_type_format("curative-petition")`. Drafter uses user style overrides if supplied; otherwise it uses this pre-populated baseline.
 
 ## Provenance
 
@@ -138,13 +132,3 @@ Fail-stop until file exists.
 - Yakub Memon v. State of Maharashtra (2015) 9 SCC 552 (narrow reading of the "other ground" limb)
 
 Case-law cited as authority only; no prose lifted. The Petition's own grounds are authored fresh.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-Pending:
-- [ ] `format-from-user.md` template
-- [ ] Drafter Rupa-Hurra three-limb branching
-- [ ] Senior Advocate Certificate Block design
-- [ ] Quality gate pass

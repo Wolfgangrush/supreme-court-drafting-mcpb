@@ -1,7 +1,7 @@
 ---
 name: _sc_pleading_base
 description: Universal pleading skeleton for the Supreme Court of India. Shared base referenced by every case-type-specific drafting skill in this plugin (slp-civil-draft, slp-criminal-draft, writ-art32-draft, transfer-petition-draft, review-petition-draft, curative-petition-draft). Not auto-fired by user prompts; loaded via @-reference from case-type skills.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Supreme Court Pleading — Universal Base
@@ -81,10 +81,10 @@ Every annexure produced under this plugin uses the SC Registry convention:
 
 The case-type skill computes limitation from the impugned-order date in the user-supplied case folder. The universal rule set is:
 
-- **SLP (Civil / Criminal)** under Art. 136 — 90 days from the date of the judgment / order sought to be appealed against (60 days where a certificate of fitness has been refused) — Article 133 / 134 of the Constitution and Limitation Act 1963.
+- **SLP (Civil / Criminal)** under Art. 136 — 90 days from the date of the judgment / order sought to be appealed against (60 days where a certificate of fitness under Article 134A has been refused or in death-sentence cases) — Order XXI Rule 1 / Order XXII Rule 1 of the Supreme Court Rules, 2013 read with Section 12 and Article 133 of the Schedule to the Limitation Act, 1963.
 - **Writ Petition under Art. 32** — no limitation prescribed by statute, but the Court applies delay-and-laches doctrine; the skill places a placeholder for the Petitioner to disclose the period.
-- **Transfer Petition** under Sec. 25 CPC / Sec. 406 BNSS — no limitation; computed from the cause for transfer.
-- **Review Petition** under Order XLVII CPC read with Order XLVIII SC Rules 2013 — 30 days from the date of the order.
+- **Transfer Petition** under Sec. 25 CPC / Sec. 446 BNSS 2023 (corresponding to Sec. 406 CrPC 1973) — no limitation; computed from the cause for transfer.
+- **Review Petition** under Article 137 of the Constitution and Order XLVII Rule 1 CPC read with Order XLVII of the Supreme Court Rules, 2013 — 30 days from the date of the order.
 - **Curative Petition** (Rupa Ashok Hurra (2002) 4 SCC 388) — no statutory period; filed as soon as the ground crystallises after review dismissal.
 
 ---
@@ -98,7 +98,7 @@ The case-type skill computes limitation from the impugned-order date in the user
 - **Color of folder:** as prescribed by Registry for the case type (e.g., white folder for SLP Civil, blue for SLP Criminal — verified at filing).
 - **Pagination of annexures:** continuous with the main petition.
 
-These are Court Rule / Registry mandates and are encoded directly per the encoding-rules.md Rule 6 (Court Rules trump informal practice).
+These are Court Rule / Registry mandates and are encoded directly because Court Rules trump informal practice.
 
 ---
 
@@ -114,11 +114,11 @@ The skill renders the AOR Certificate block with placeholders for AOR name, code
 
 ## 7. Hard rules (inherited from `_drafting_common`)
 
-All rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` apply, plus the SC-specific rules above. In any conflict, **the SC Rules 2013 / Constitution wins over the general drafting-common rules.**
+All rules from `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`) apply, plus the SC-specific rules above. In any conflict, **the SC Rules 2013 / Constitution wins over the general drafting-common rules.**
 
 ---
 
-## 8. Authority hierarchy (per `04-encoding-rules.md` of the corpus pipeline)
+## 8. Authority hierarchy
 
 When the case-type skills encode patterns, the order of authority is:
 
@@ -126,9 +126,9 @@ When the case-type skills encode patterns, the order of authority is:
 2. Supreme Court Rules, 2013 (with their Schedules / Forms 28, 32, etc.)
 3. Supreme Court Registry Practice Directions and Office Procedure Handbook
 4. Leading procedural textbook (M.A. Qureshi, V. Sudhish Pai) — for understanding only, not for verbatim copy
-5. Corpus pattern — **never authoritative; only confirms which forms are used in practice**
+5. Practice patterns — **never authoritative; only confirms which forms are used in practice**
 
-This base file embeds rules 1-3 directly. Case-type skills must encode patterns traceable to one of these layers; any pattern that traces only to corpus is dropped per the pipeline's Phase 04 encoding rules.
+This base file embeds rules 1-3 directly. Case-type skills must encode patterns traceable to one of these layers; any unverified pattern is dropped.
 
 ---
 
@@ -137,6 +137,5 @@ This base file embeds rules 1-3 directly. Case-type skills must encode patterns 
 This base file was authored fresh in May 2026 with reference only to:
 - Public statutory text (Constitution, Supreme Court Rules 2013)
 - Public-domain procedural textbooks (citation-only, no verbatim copy)
-- Cross-validation report `validation-slp.md` from the India-Legal Corpus Pipeline Phase 03
 
-No drafted prose from any external source has been transcribed into this file. The author certifies compliance with the NOTICE.md doctrine of this plugin.
+No drafted prose from any external source has been transcribed into this file; all case-specific prose is authored fresh at runtime from the case folder.

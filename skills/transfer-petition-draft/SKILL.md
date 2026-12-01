@@ -1,13 +1,13 @@
 ---
 name: transfer-petition-draft
-description: Draft a Transfer Petition before the Supreme Court of India under Section 25 of the Code of Civil Procedure 1908 (Civil) or Section 406 of the Bharatiya Nagarik Suraksha Sanhita 2023 (Criminal) — corresponding to Section 406 of the Code of Criminal Procedure 1973. Produces .docx for transfer of a case, suit, or proceeding from one State High Court or subordinate court to another, or from one State to another. Auto-fires on "draft transfer petition" or "transfer petition sc" or "tp draft".
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Draft a Transfer Petition before the Supreme Court of India under Section 25 of the Code of Civil Procedure 1908 (Civil) or Section 446 of the Bharatiya Nagarik Suraksha Sanhita 2023 (Criminal) — corresponding to Section 406 of the Code of Criminal Procedure 1973. Produces .docx for transfer of a case, suit, or proceeding from one State High Court or subordinate court to another, or from one State to another. Auto-fires on "draft transfer petition" or "transfer petition sc" or "tp draft".
+allowed-tools: []
 ---
 
 # Transfer Petition — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -18,7 +18,7 @@ statutory_authority_civil: |
   Section 25 of the Code of Civil Procedure, 1908
   (Power of the Supreme Court to transfer suits, etc., from one State to another)
 statutory_authority_criminal: |
-  Section 406 of the Bharatiya Nagarik Suraksha Sanhita, 2023
+  Section 446 of the Bharatiya Nagarik Suraksha Sanhita, 2023
   (corresponding to Section 406 of the Code of Criminal Procedure, 1973 —
    applicable where the underlying proceeding was instituted prior to 1 July 2024)
 sc_rules_reference: |
@@ -33,7 +33,7 @@ statutory_opening_civil: |
   THE [Court Name] AT [Place], [State] TO THE [Receiving Court Name] AT
   [Receiving Place], [Receiving State]
 statutory_opening_criminal: |
-  TRANSFER PETITION (CRIMINAL) UNDER SECTION 406 OF THE BHARATIYA
+  TRANSFER PETITION (CRIMINAL) UNDER SECTION 446 OF THE BHARATIYA
   NAGARIK SURAKSHA SANHITA, 2023 (corresponding to Section 406 of the
   Code of Criminal Procedure, 1973) FOR TRANSFER OF [Case Type & Number]
   PENDING BEFORE THE [Court Name] AT [Place], [State] TO THE [Receiving
@@ -77,10 +77,10 @@ typical_annexure_order:
 
 ## Civil vs Criminal — branching
 
-The skill branches at the case-folder level. The user marks the case as `civil` or `criminal` in the case folder's CLAUDE.md (or via the Reader agent's detection).
+The skill branches at the case level based on the user's prompt and the Reader's `case-facts.md` (`civil` or `criminal` proceeding).
 
 - **Civil branch:** Section 25 CPC. The Supreme Court considers (a) convenience of the parties, (b) interest of justice, (c) avoidance of multiplicity of proceedings, (d) substantial connection between the relief sought and the receiving forum.
-- **Criminal branch:** Section 406 BNSS (Section 406 CrPC). The Supreme Court is empowered to transfer any case or appeal from one High Court to another, or from one criminal court in one State to a criminal court in another. The threshold is "expedient for the ends of justice" — interpreted by jurisprudence including Maneka Sanjay Gandhi v. Rani Jethmalani (1979) 4 SCC 167 and subsequent decisions.
+- **Criminal branch:** Section 446 BNSS (Section 406 CrPC). The Supreme Court is empowered to transfer any case or appeal from one High Court to another, or from one criminal court in one State to a criminal court in another. The threshold is "expedient for the ends of justice" — interpreted by jurisprudence including Maneka Sanjay Gandhi v. Rani Jethmalani (1979) 4 SCC 167 and subsequent decisions.
 
 The criminal branch additionally requires:
 - Identification of the offence(s) and statute(s) involved (with the dual-citation pattern where the old codes are referenced)
@@ -108,29 +108,13 @@ The criminal branch additionally requires:
 
 ## Format reference
 
-🟡 **Place the case-type-specific format text in:**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/transfer-petition-draft/format-from-user.md
-```
-
-Fail-stop until file exists.
+The canonical Transfer Petition baseline is bundled in `skills/transfer-petition-draft/format-from-user.md` and appended automatically by `get_case_type_format("transfer-petition")`. Drafter uses user style overrides if supplied; otherwise it uses this pre-populated baseline.
 
 ## Provenance
 
 - Section 25 CPC 1908
-- Section 406 BNSS 2023 / Section 406 CrPC 1973
+- Section 446 BNSS 2023 / Section 406 CrPC 1973
 - Supreme Court Rules 2013 — Order LVI, Order IV
 - Maneka Sanjay Gandhi v. Rani Jethmalani (1979) 4 SCC 167 (citation for "ends of justice" threshold under criminal transfer; quoted only as authority)
-- Cross-validation report `validation-petition.md` (mandatory paragraph references)
 
 No drafted prose transcribed from corpus.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-Pending:
-- [ ] `format-from-user.md` template
-- [ ] Drafter Civil + Criminal branching
-- [ ] Quality gate pass

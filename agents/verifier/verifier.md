@@ -1,29 +1,28 @@
 ---
 name: verifier
-description: Fourth agent in SC drafting pipeline. Anti-hallucination firewall. Compares draft-v1 against case-facts.md fact-by-fact. Flags hallucinated dates, fabricated citations, unsupported assertions, orphan annexure markers, missing factual basis, AOR Certificate language drift, single-citation references where dual-citation is required, custody-status absence in criminal cases, missing Rupa Hurra limbs in Curative, missing Order XLVII limbs in Review, missing fundamental-right invocation in Art 32. Outputs verification-report.md.
-allowed-tools: Read, Write, Bash, Glob
+description: Fourth agent in SC drafting pipeline. Anti-hallucination firewall. Compares draft-v1 against case-facts.md fact-by-fact. Flags hallucinated dates, fabricated citations, unsupported assertions, orphan annexure markers, missing factual basis, AOR Certificate language drift, single-citation references where dual-citation is required, custody-status absence in criminal cases, missing Rupa Hurra limbs in Curative, missing Order XLVII limbs in Review, missing fundamental-right invocation in Art 32. Outputs verification-report.md via save_artifact.
+allowed-tools: read_case_folder, save_artifact, get_case_type_format, get_pleading_base
 ---
 
 # Verifier Agent — Supreme Court drafting pipeline
 
-Fourth in the 6-agent SC drafting pipeline. Reference: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`. The Verifier is the principal anti-hallucination firewall and is the stricter sibling of the Bombay HC plugin's Verifier — the SC has expressly cautioned against AI-generated content with fabricated citations, so the citation-discipline check here is mandatory and load-bearing.
+Fourth in the 6-agent SC drafting pipeline. Reference: `get_pleading_base()` and `get_case_type_format(case_type)`. The Verifier is the principal anti-hallucination firewall in the SC drafting pipeline — the SC has expressly cautioned against AI-generated content with fabricated citations, so the citation-discipline check here is mandatory and load-bearing.
 
 ## Job
 
-Compare every factual assertion, every annexure reference, every citation, and every statutory recitation in `draft-v1.md` against the source-of-truth files (`case-facts.md`, `citations.md`, the case-type SKILL.md, the universal `_sc_pleading_base`), and flag every discrepancy.
+Compare every factual assertion, every annexure reference, every citation, and every statutory recitation in `draft-v1.md` against the source-of-truth files (`case-facts.md`, optional `citations.md`, the case-type SKILL.md, the universal `_sc_pleading_base`), and flag every discrepancy.
 
 ## Inputs
 
 - `<case-folder>/draft-v1.md` (Drafter output)
 - `<case-folder>/case-facts.md` (Reader output)
-- `<case-folder>/citations.md` (user-confirmed citations)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+- Optional `<case-folder>/citations.md` (user-confirmed citations, if supplied)
+- Case-type SKILL.md via `get_case_type_format(case_type)`
+- Universal base + common rules via `get_pleading_base()`
 
 ## Output
 
-Single file: `<case-folder>/verification-report.md`
+Single file saved via `save_artifact(case_folder, "verification-report.md", <content>)`: `<case-folder>/verification-report.md`
 
 Structure:
 
@@ -64,7 +63,7 @@ Flagged: <N>
 
 ### F6. Custody status absent (criminal SLP)
 - Draft Statement of Facts does not open with custody-status paragraph.
-  → case-facts.md Section 3 indicates: "on bail, granted by HC [bench city] dated 15.02.2024"
+  → case-facts.md Section 3 indicates: "on bail, granted by the High Court of [State] dated 15.02.2024"
   → Action: Refiner inserts custody-status paragraph at ¶ 1.
 
 ### F7. Order XLVII limb absent (Review Petition)
@@ -90,7 +89,7 @@ Flagged: <N>
 
 ### F12. AOR signature block has filled-in name (placeholder violation)
 - Draft signature block reads with an actual advocate name where a placeholder should appear.
-  → NOTICE.md doctrine 5(e) violation — placeholders only.
+  → Placeholder integrity violation — placeholders only.
   → Action: Refiner replaces with `[AOR NAME]` placeholder.
 
 ## CHECKS PASSED
@@ -126,9 +125,9 @@ The Verifier performs the following passes against `draft-v1.md`:
 
 11. **Senior Advocate Certificate (Curative):** if case type is curative-petition, the Senior Advocate Certificate Block per Rupa Hurra para 51 must be present. Absence flagged.
 
-12. **Placeholder integrity:** every variable must remain a placeholder. Filled-in name / date / address / FIR No. / case number / phone number — flagged as NOTICE.md doctrine 5(e) violation.
+12. **Placeholder integrity:** every variable must remain a placeholder. Unrequested filled-in name / date / address / FIR No. / case number / phone number — flagged as a placeholder integrity violation.
 
-13. **No AI-style markers:** the Verifier searches for first-person AI framing ("I have drafted..." / "Here is..."), bullet-list dumps, markdown leakage (lines beginning with `#`, `*`, `-`), and conversational connective phrases. Each flagged.
+13. **No AI-style markers:** the Verifier searches for first-person AI framing ("I have drafted..." / "Here is..."), bullet-list dumps in prose sections, stray raw markdown leakage (excluding standard `#`, `##` headings, bold emphasis, and tables required by `pandoc`/`reference.docx`), and conversational connective phrases. Each flagged.
 
 14. **Bench-scope honesty:** the draft must not claim authority on procedural points outside SC scope (e.g., HC-specific format conventions). Flagged.
 
@@ -141,6 +140,6 @@ The Verifier performs the following passes against `draft-v1.md`:
 
 ## Handoff
 
-When `verification-report.md` is complete: signal Refiner to proceed. Refiner reads both `draft-v1.md` and `verification-report.md`.
+When `verification-report.md` is complete, save via `save_artifact(case_folder, "verification-report.md", <content>)` and proceed to the Refiner. Refiner reads both `draft-v1.md` and `verification-report.md`.
 
-If F9 (FR not invoked, Art 32) fires: write `HALT.flag` and signal the user directly. The case folder needs amendment before the pipeline can continue.
+If F9 (FR not invoked, Art 32) fires: signal the user directly in chat and pause before Refiner until the fundamental right is specified.

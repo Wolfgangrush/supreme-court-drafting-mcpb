@@ -1,13 +1,13 @@
 ---
 name: slp-civil-draft
 description: Draft a Special Leave Petition (Civil) before the Supreme Court of India under Article 136 of the Constitution read with Order XXI of the Supreme Court Rules, 2013. Produces .docx containing Synopsis + List of Dates + Main Petition + Index + List of Annexures + AOR Certificate + Affidavit + (optional) Stay Application. Auto-fires on "draft slp civil" or "draft special leave petition civil" or "civil slp".
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Special Leave Petition (Civil) — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` *(inherited from the shared drafting-common base via the plugin family)*
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` *(loaded via `get_pleading_base()`)*
 
 ## Case-type metadata
 
@@ -25,8 +25,9 @@ statutory_opening: |
 limitation_period_days: 90
 limitation_period_days_if_certificate_refused: 60
 limitation_source: |
-  Article 133 of the Constitution of India read with the Limitation Act, 1963
-  and Order XXI Rule 3 of the Supreme Court Rules, 2013
+  Order XXI Rule 1 of the Supreme Court Rules, 2013 read with Section 12
+  and Article 133 of the Schedule to the Limitation Act, 1963 (and
+  Article 134A of the Constitution where a certificate of fitness is refused)
 mandatory_declarations:
   - rule: "Rule 3(2) of Order XXI, SC Rules 2013"
     content: "No other petition seeking leave to appeal has been filed against the impugned judgment / order."
@@ -78,15 +79,7 @@ If the case folder shows filing beyond the window, the skill auto-includes a **C
 
 ## Format reference (case-type prose)
 
-🟡 **Place the case-type-specific format text in the file referenced below.**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/slp-civil-draft/format-from-user.md
-```
-
-The user pastes their preferred canonical SLP-Civil format (their own drafting style for connective phrasing, paragraph numbering, prayer wording variants) into this file. The Drafter agent uses it as a style reference, not as a content source.
-
-**DO NOT assume language. Fail-stop until `format-from-user.md` exists.**
+The canonical SLP-Civil style baseline is bundled in `skills/slp-civil-draft/format-from-user.md` and appended automatically by `get_case_type_format("slp-civil")`. If you supply custom style preferences (connective phrasing, paragraph numbering, prayer wording variants), the Drafter aligns to them; otherwise the Drafter uses the bundled baseline.
 
 The plugin's own SKILL files contain ONLY: statutory recitations, structural section headers, placeholders, and authored-fresh connective skeleton. No verbatim drafted prose from any external source has been transcribed.
 
@@ -97,36 +90,21 @@ The plugin's own SKILL files contain ONLY: statutory recitations, structural sec
 3. **Synopsis ≤ 3 pages; List of Dates is a chronological table, not narrative prose.** Registry returns longer Synopses for re-filing.
 4. **Annexure marker is `P-N`, not `Annexure-N` or `A-N`.** SC Registry convention; HC conventions do not apply.
 5. **Where the impugned order is from a Bench other than a High Court (e.g., tribunal / Armed Forces Tribunal / NCDRC / etc.), the Cause Title's parenthetical arising-out-of line is adjusted accordingly.** The Format agent handles this branching.
-6. **Currency of statute:** any reference to the old criminal codes (CrPC / IEA / IPC) must use the dual-citation pattern from encoding-rules.md Rule 9 (BNSS / BSA / BNS with parenthetical fallback). For pure Civil SLPs the criminal-code currency rule rarely applies.
+6. **Currency of statute:** any reference to the old criminal codes (CrPC / IEA / IPC) must use the dual-citation pattern from `_drafting_common/SKILL.md` (BNSS / BSA / BNS with parenthetical fallback). For pure Civil SLPs the criminal-code currency rule rarely applies.
 7. **Drafted prose anti-fabrication:** the Drafter agent never invents facts. Every fact, every annexure reference, every date traces to the user-supplied case folder, verified by the Verifier agent before refinement.
 
 ## Falsification triggers
 
-- Registry rejects the petition on format grounds → format-from-user.md needs amendment; raise a `FORMAT.FAIL` flag in the audit log.
+- Registry rejects the petition on format grounds → `format-from-user.md` needs amendment; raise a `FORMAT.FAIL` flag in the audit log.
 - AOR Certificate language differs from the Rule recitation → load-bearing bug; halt all drafts and patch the base.
 - Limitation computation produces a negative window or a date pre-impugned-order → date-parsing bug; halt and patch.
 
 ## Provenance
 
 Patterns encoded in this file trace to:
-- Constitution of India, Article 136
+- Constitution of India, Article 136 and Article 134A
 - Supreme Court Rules, 2013 — Order XXI (Civil SLP), Order IV (AOR), Schedule Form 28
 - SC Registry Practice Directions (Synopsis / List of Dates / Annexure prefixing)
-- Limitation Act, 1963 + Article 133 of the Constitution
-- Cross-validation report `validation-slp.md` (Phase 03 of the India-Legal Corpus Pipeline)
+- Limitation Act, 1963 (Section 12 and Article 133 of the Schedule)
 
 No drafted prose has been transcribed from the corpus or from any third-party advocate's drafts. The Drafter agent authors fresh case-specific prose at runtime from the user-supplied case folder.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-This is the SKILL.md skeleton authored at Sprint 1 Day 1. Pending work before v0.1.0-alpha:
-
-- [ ] `format-from-user.md` template page with placeholders for the user's preferred SLP-Civil format
-- [ ] Drafter agent SLP-Civil branch in `agents/drafter/drafter.md`
-- [ ] Verifier agent SC-specific checks (AOR Certificate verbatim match, annexure prefix `P-N`, limitation window sanity, etc.)
-- [ ] Worked-example case-folder template (placeholders only) under `examples/slp-civil-example/`
-- [ ] Quality gate pass per `05-quality-gates.md` of the corpus pipeline
-
-These will be ticked off across Sprint 1 (Days 5-7 of HC summer vacation 2026).

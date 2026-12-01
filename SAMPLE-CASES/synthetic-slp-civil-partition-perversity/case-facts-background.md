@@ -21,13 +21,13 @@ All party names, survey numbers, village names, dates beyond the impugned-order 
 - **[FA-Judgment-Date-Placeholder]** — First Appellate Court affirms Trial Court finding without independent evaluation.
 - **[SA-Filing-Date-Placeholder]** — Second Appeal No. 1234/2024 filed before the Bombay High Court under Section 100 CPC.
 - **10 April 2026** — High Court dismisses Second Appeal (see `01-impugned-hc-second-appeal-judgment-2026-04-10.docx`).
-- **[Certified-Copy-Date-Placeholder]** — Certified copy issued; Article 117 of the Limitation Act 1963 90-day window begins.
+- **[Certified-Copy-Date-Placeholder]** — Certified copy issued; time requisite for obtaining certified copy excluded under Section 12 of the Limitation Act, 1963 from the 90-day SLP window under Order XXI Rule 1 of the Supreme Court Rules, 2013.
 
 ## Forum and case type
 
 - **Forum:** Supreme Court of India.
 - **Case type:** `slp-civil` (Article 136 of the Constitution of India + Order XXI of the Supreme Court Rules 2013).
-- **Limitation:** 90 days from date of HC judgment / refusal of certified copy (Article 133 / 117 Limitation Act 1963). Filing within time after deducting time for certified copy.
+- **Limitation:** 90 days from date of HC judgment (Order XXI Rule 1 of the Supreme Court Rules, 2013; 60 days from refusal of certificate under Article 134A of the Constitution per Article 133 of the Schedule to the Limitation Act, 1963), excluding time requisite for obtaining a certified copy under Section 12 of the Limitation Act, 1963. Filing within time after deducting time for certified copy.
 - **Custody status:** Not applicable (civil matter).
 - **AOR Certificate:** Required (rule of the Supreme Court Rules 2013).
 

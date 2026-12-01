@@ -102,7 +102,7 @@ Placeholder block for AOR name + registration code + signature + date.
 
 ## How to apply these in Microsoft Word / LibreOffice
 
-Same as the indian-hc-drafting FORMATTING.md instructions, with:
+Configure your document template with:
 - Paper size: A4 (mandatory)
 - Line spacing: 1.5 (mandatory)
 - One-side print (mandatory)

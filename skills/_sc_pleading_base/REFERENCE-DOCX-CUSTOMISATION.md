@@ -29,9 +29,7 @@ The Supreme Court Registry rejects petitions on minor formatting deviations. Pan
 ## How to customise (one-time, ~10 minutes)
 
 1. **Open the file in Microsoft Word or LibreOffice:**
-   ```bash
-   open "<your-anthropic-plugins-folder>/supreme-court-drafting/skills/_sc_pleading_base/reference.docx"
-   ```
+   Open `skills/_sc_pleading_base/reference.docx` inside your installed extension directory.
 
 2. **Set page size and margins** (Layout / Page Setup):
    - Paper size: A4
@@ -63,22 +61,21 @@ The Supreme Court Registry rejects petitions on minor formatting deviations. Pan
 
 ---
 
-## How the Drafter uses it
+## How `save_draft_as_docx` uses it
 
-The Drafter renders markdown to `.docx` via:
+The `save_draft_as_docx` MCP tool invokes `pandoc` automatically with the bundled `skills/_sc_pleading_base/reference.docx`:
 
-```bash
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/reference.docx"
+```
+pandoc <temp-draft.md> -o <output.docx> --reference-doc=skills/_sc_pleading_base/reference.docx
 ```
 
 Pandoc reads the styles from your customised `reference.docx` and applies them to every section of the draft. Body text → Normal style. Section headings → Heading 1 / 2 / 3 styles. Tables → Table style.
 
 ---
 
-## Fallback if pandoc is unavailable
+## If pandoc is unavailable
 
-The Drafter falls back to `python-docx` (which uses simpler default styles). This produces a usable `.docx` but does not match SC Registry formatting precisely. For Registry-compliant output, install pandoc:
+`save_draft_as_docx` requires `pandoc` to render `.docx` files (there is no `python-docx` fallback). If `pandoc` is not installed, the pipeline still saves markdown drafts (`.md`) via `save_artifact`, and `save_draft_as_docx` returns an error with installation instructions. To render `.docx`, install `pandoc`:
 
 ```bash
 # macOS
@@ -86,4 +83,6 @@ brew install pandoc
 
 # Linux (Debian/Ubuntu)
 sudo apt install pandoc
+
+# Windows: download installer from pandoc.org
 ```

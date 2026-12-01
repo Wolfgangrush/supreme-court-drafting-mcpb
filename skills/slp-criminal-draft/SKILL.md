@@ -1,13 +1,13 @@
 ---
 name: slp-criminal-draft
 description: Draft a Special Leave Petition (Criminal) before the Supreme Court of India under Article 136 of the Constitution read with Order XXII of the Supreme Court Rules, 2013. Produces .docx containing Synopsis + List of Dates + Main Petition + Index + List of Annexures + AOR Certificate + Affidavit + (optional) Suspension of Sentence Application + (optional) Bail Application. Auto-fires on "draft slp criminal" or "draft special leave petition criminal" or "criminal slp".
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Special Leave Petition (Criminal) — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -24,12 +24,13 @@ statutory_opening: |
   SUPREME COURT RULES, 2013
 limitation_period_days: 90
 limitation_period_days_special: |
-  (i) 90 days from date of judgment / order sought to be appealed against
-  (ii) 60 days if certificate of fitness under Article 134A has been refused by the High Court
-  (iii) 30 days where the SLP arises out of a Tribunal order (case-type specific; verify with AOR)
+  (i) 90 days from date of judgment / order sought to be appealed against (Order XXII Rule 1, SC Rules 2013)
+  (ii) 60 days if certificate of fitness under Article 134A has been refused by the High Court, or in cases involving a sentence of death (Order XXII Rule 1, SC Rules 2013; Article 133, Limitation Act 1963)
+  (iii) Note: statutory appeals from specific Tribunals (as distinct from SLPs under Article 136) may carry shorter statutory limitation periods (e.g., 30 or 60 days) under the parent statute
 limitation_source: |
-  Article 134 of the Constitution of India read with the Limitation Act, 1963
-  and Order XXII Rule 1(1) of the Supreme Court Rules, 2013
+  Order XXII Rule 1 of the Supreme Court Rules, 2013 read with Section 12
+  and Article 133 of the Schedule to the Limitation Act, 1963 (and Article 134A
+  of the Constitution where a certificate of fitness is refused)
 mandatory_declarations:
   - rule: "Rule 2(2) of Order XXII, SC Rules 2013"
     content: "No other petition seeking leave to appeal has been filed against the impugned judgment / order."
@@ -48,8 +49,8 @@ dual_citation_note: |
   the trial was conducted under the old code.
 
   Example:
-    "Section 482 of the Bharatiya Nagarik Suraksha Sanhita 2023
-    (corresponding to Section 528 of the Code of Criminal Procedure 1973,
+    "Section 528 of the Bharatiya Nagarik Suraksha Sanhita 2023
+    (corresponding to Section 482 of the Code of Criminal Procedure 1973,
     applicable where the prosecution was instituted prior to 1 July 2024)"
 accompanying_applications:
   - suspension_of_sentence        # where the petitioner is in custody and seeks suspension
@@ -88,25 +89,18 @@ The universal section order from `_sc_pleading_base` applies. SLP-Criminal-speci
 
 ```
 limitation_window =
-  if (impugned_order_is_tribunal_specific_origin):
-    case_type_specific (verify; usually 30-60 days)
-  elif (certificate_of_fitness_under_Art_134A_was_refused):
-    60 days from date of refusal
+  if (certificate_of_fitness_under_Art_134A_was_refused or death_sentence):
+    60 days from date of refusal / judgment (Order XXII Rule 1, SC Rules 2013; Art. 133, Limitation Act 1963)
   else:
-    90 days from date of impugned order
+    90 days from date of impugned order (Order XXII Rule 1, SC Rules 2013)
+  # Note: if filing a statutory appeal from a Tribunal rather than an SLP under Art. 136, apply the parent statute's limitation period
 ```
 
 If the case folder shows filing beyond the window, the skill auto-includes a **Condonation of Delay application** in the output bundle, with placeholders for explanation paragraphs (Drafter authors original explanation prose from case facts; never from corpus).
 
 ## Format reference (case-type prose)
 
-🟡 **Place the case-type-specific format text in the file referenced below.**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/slp-criminal-draft/format-from-user.md
-```
-
-User pastes their preferred SLP-Criminal style references. Drafter uses for style alignment only, not for content. **Fail-stop until `format-from-user.md` exists.**
+The canonical SLP-Criminal baseline is bundled in `skills/slp-criminal-draft/format-from-user.md` and appended automatically by `get_case_type_format("slp-criminal")`. Drafter uses user style overrides if supplied; otherwise it uses this pre-populated baseline.
 
 ## Hard rules (in addition to those inherited)
 
@@ -133,18 +127,6 @@ Patterns encoded in this file trace to:
 - Limitation Act 1963
 - Bharatiya Nagarik Suraksha Sanhita 2023 (BNSS) and the Code of Criminal Procedure 1973 (transitional)
 - SC Registry Practice Directions
-- Cross-validation report `validation-slp.md` (Phase 03 of the India-Legal Corpus Pipeline)
 - Pritam Singh v. State AIR 1950 SC 169 (citation for the "substantial question of law / gross injustice" jurisprudence under Art 136; quoted only as authority, no prose lifted)
 
 No drafted prose has been transcribed from the corpus or from any third-party advocate's drafts.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-Authored Sprint 1 Day 1. Pending pre-ship:
-- [ ] `format-from-user.md` template page
-- [ ] Drafter agent SLP-Criminal branch in `agents/drafter/drafter.md`
-- [ ] Verifier SC-specific checks (dual-citation enforcement, custody-status presence, AOR cert verbatim, annexure prefix)
-- [ ] Worked-example case-folder template under `examples/slp-criminal-example/` (placeholders only)
-- [ ] Quality gate pass per `05-quality-gates.md`

@@ -1,13 +1,13 @@
 ---
 name: review-petition-draft
 description: Draft a Review Petition before the Supreme Court of India under Article 137 of the Constitution read with Order XLVII of the Supreme Court Rules, 2013 and Order XLVII of the Code of Civil Procedure 1908. Filed against a Supreme Court order/judgment on the limited grounds of (a) discovery of new and important matter, (b) mistake or error apparent on the face of the record, or (c) any other sufficient reason. Auto-fires on "draft review petition sc" or "sc review" or "review of supreme court order".
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Review Petition (Supreme Court) — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -107,13 +107,7 @@ typical_annexure_order:
 
 ## Format reference
 
-🟡 **Place the case-type-specific format text in:**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/review-petition-draft/format-from-user.md
-```
-
-Fail-stop until file exists.
+The canonical Review Petition baseline is bundled in `skills/review-petition-draft/format-from-user.md` and appended automatically by `get_case_type_format("review-petition")`. Drafter uses user style overrides if supplied; otherwise it uses this pre-populated baseline.
 
 ## Provenance
 
@@ -124,16 +118,5 @@ Fail-stop until file exists.
 - Northern India Caterers (India) Ltd. v. Lt. Governor of Delhi (1980) 2 SCC 167
 - Lily Thomas v. Union of India (2000) 6 SCC 224
 - Mohd. Arif v. Registrar, Supreme Court of India (2014) 9 SCC 737
-- Cross-validation reports `validation-slp.md` and `validation-petition.md`
 
 Case-law cited as authority only; no prose lifted. The Petition's own grounds are authored fresh from the case folder.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-Pending:
-- [ ] `format-from-user.md` template
-- [ ] Drafter three-limb branching
-- [ ] Counsel's Certificate block
-- [ ] Quality gate pass

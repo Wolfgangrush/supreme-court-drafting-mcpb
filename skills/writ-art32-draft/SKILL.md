@@ -1,13 +1,13 @@
 ---
 name: writ-art32-draft
 description: Draft a Writ Petition before the Supreme Court of India under Article 32 of the Constitution read with Order XXXVIII of the Supreme Court Rules, 2013. For direct enforcement of fundamental rights. Produces .docx containing Synopsis + List of Dates + Main Petition + Index + List of Annexures + AOR Certificate + Affidavit + (optional) Stay Application + (optional) Habeas Corpus prayer where the case requires. Auto-fires on "draft writ article 32" or "draft sc writ petition" or "article 32 writ".
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: []
 ---
 
 # Writ Petition under Article 32 — Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_sc_pleading_base/SKILL.md` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common/SKILL.md` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -58,7 +58,7 @@ accompanying_applications:
   - stay_application                              # standard
   - ad_interim_mandamus_application               # for urgent positive-duty relief
   - exemption_from_filing_certified_copy
-  - permission_to_appear_in_person                # if appearing without AOR — actually NOT permitted in SC except in narrow cases; verify
+  - permission_to_appear_in_person                # application under Order IV Rule 1(c) SC Rules 2013; requires Registrar interaction and leave of the Court
 typical_annexure_order:
   - P-1: Government Order / Notification / Action being challenged
   - P-2: Representation(s) made by the Petitioner to the Authority
@@ -104,13 +104,7 @@ The skill's Cause Title and Statutory Opening specify which writ(s) is sought; m
 
 ## Format reference (case-type prose)
 
-🟡 **Place the case-type-specific format text in the file referenced below.**
-
-```
-${CLAUDE_PLUGIN_ROOT}/skills/writ-art32-draft/format-from-user.md
-```
-
-User pastes preferred Art-32 style. Drafter uses for style alignment only. Fail-stop until file exists.
+The canonical Article 32 Writ baseline is bundled in `skills/writ-art32-draft/format-from-user.md` and appended automatically by `get_case_type_format("writ-art32")`. Drafter uses user style overrides if supplied; otherwise it uses this pre-populated baseline.
 
 ## Falsification triggers
 
@@ -125,18 +119,5 @@ Patterns encoded in this file trace to:
 - Supreme Court Rules, 2013 — Order XXXVIII (Writ Petitions), Order IV (AOR)
 - State of Uttaranchal v. Balwant Singh Chaufal (2010) 3 SCC 402 (PIL disclosure jurisprudence)
 - Tilokchand Motichand v. H.B. Munshi (1969) 1 SCC 110 (delay and laches in writ jurisdiction)
-- Cross-validation report `validation-writ.md` (Phase 03 of the India-Legal Corpus Pipeline)
-- Cross-validation report `validation-petition.md` (mandatory paragraphs reference)
 
 No drafted prose has been transcribed from the corpus.
-
----
-
-## Status: SKELETON v0.0.1 — 2026-05-15
-
-Pending pre-ship:
-- [ ] `format-from-user.md` template
-- [ ] Drafter agent Art-32 branch
-- [ ] Habeas Corpus sub-branch testing
-- [ ] PIL-mode credentials-paragraph testing
-- [ ] Quality gate pass

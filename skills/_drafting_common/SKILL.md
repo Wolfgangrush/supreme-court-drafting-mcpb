@@ -1,6 +1,6 @@
 ---
 name: _drafting_common
-description: Shared reference for all Supreme Court of India drafting skills. Holds the enforcement rules, architecture constraints, and SC AI-use risk context. NOT invoked directly — referenced from every drafting skill via ${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md.
+description: Shared reference for all Supreme Court of India drafting skills. Holds the enforcement rules, architecture constraints, and SC AI-use risk context. NOT invoked directly — loaded alongside the universal pleading base via get_pleading_base().
 allowed-tools: []
 ---
 
@@ -10,31 +10,20 @@ This file is referenced from every drafting skill in the `supreme-court-drafting
 
 ## THE ENFORCEMENT RULES (non-negotiable)
 
-1. **No external-memory MCP tools in drafting skills.** Drafting skill `allowed-tools:` lists MUST exclude any external-memory, vault, or cloud-sync MCP tool. A drafting skill operates strictly on the case folder. Hard wall.
+1. **No external-memory MCP tools in drafting workflows.** A drafting session operates strictly on the user-supplied case folder (`read_case_folder`) and the session case folder (`create_case_folder`, `save_artifact`, `save_draft_as_docx`).
 
-2. **Case-folder scoping.** Every drafting skill should auto-fire only when the user is working inside a case folder. The user configures the auto-fire path themselves. The plugin ships with NO hardcoded case path — the path is user-controlled.
+2. **Case-folder scoping.** Each drafting session creates a dedicated timestamped folder under `~/Downloads/Wolfgang-Rush-Drafts/` (or a user-supplied `base_dir`) via `create_case_folder(case_type)`. The connector ships with NO hardcoded case path — the path is user-controlled.
 
-3. **Per-case CLAUDE.md is OPT-IN, self-contained.** No external imports. No global-context inheritance. Case context only — parties, court (always "Supreme Court of India" in this plugin), Bench composition (if known), key dates, counsel's role, AOR's name and code (placeholder until filing).
+3. **No global-context inheritance.** Keep case context scoped strictly to the active case folder — parties, court (always "Supreme Court of India"), Bench composition (if known), key dates, counsel's role, AOR's name and code (placeholder until filing).
 
-4. **Drafting skills do not interact with any general note-taking / archive skill.** Out of scope for this plugin; documented as a hygiene recommendation.
+4. **Drafting skills do not interact with any general note-taking / archive skill.** Out of scope for this connector; documented as a hygiene recommendation.
 
-5. **Any external diary / project tracker** that mentions case work should reference cases by code or pattern only, NEVER by quoting draft text or party names verbatim. Out of scope for this plugin but a sensible practice.
+5. **Any external diary / project tracker** that mentions case work should reference cases by code or pattern only, NEVER by quoting draft text or party names verbatim. Out of scope for this connector but a sensible practice.
 
-6. **🔴 LAYER 2 IS APPEND-ONLY FROM SKILL/AGENT SIDE.**
-   - Skills/agents may: READ existing files in case folder, WRITE new draft files (case-facts.md, format-shell.md, draft-v*.docx, etc.), EDIT files they themselves created in this session
-   - Skills/agents may NOT: rm, mv, rmdir, trash, rename, delete, overwrite-without-versioning
-   - Enforcement recommendations:
-     - `allowed-tools:` whitelist excludes destructive Bash patterns
-     - User-side hook can block `rm`/`mv`/`rmdir`/`trash`/`unlink` on paths under the case folder
-     - Periodic audit catches drift
-
-6.1. **🔴 WORKING-COPY RULE — never operate on originals.**
-   When an agent needs to convert / extract / transform an existing case file, it MUST:
-   - Create a working subfolder: `<case-folder>/_working-copies/<case-name>/` (NOT inside the case folder)
-   - Copy the original file there
-   - Operate on the COPY only
-   - Output produced in working-copies/ or /tmp/, never in the original case folder unless it's a final draft artifact
-   - The original file is NEVER read, opened-for-write, or processed in place
+6. **🔴 NON-DESTRUCTIVE PIPELINE.**
+   - MCP tools (`read_case_folder`, `save_artifact`, `save_draft_as_docx`) never delete, rename, or move original user files.
+   - `read_case_folder` reads `.md`, `.txt`, `.pdf`, and `.docx` files in read-only mode without modifying originals.
+   - Outputs are written only inside the session case folder created by `create_case_folder`: markdown/text artifacts via `save_artifact` (`case-facts.md`, `format-shell.md`, `draft-v1.md`, `verification-report.md`, `draft-v2.md`, `opposing-notes.md`, `final-draft.md`, or `inputs/*`) and `.docx` files via `save_draft_as_docx` (`draft-v1.docx`, `draft-v2.docx`, `final-draft.docx`).
 
 ## LOCKED CONSTRAINTS (Supreme Court AI-use risk)
 
@@ -43,11 +32,11 @@ This file is referenced from every drafting skill in the `supreme-court-drafting
 These rules apply to every drafting agent:
 
 - **NO internet for facts.** No WebSearch, no WebFetch for case content. Hardcoded sources only (the case folder + the law PDFs the user supplies).
-- **Constitutional articles + statutes available from training data:** Constitution of India, Code of Civil Procedure 1908, Indian Penal Code 1860 / Bharatiya Nyaya Sanhita 2023, Code of Criminal Procedure 1973 / Bharatiya Nagarik Suraksha Sanhita 2023, Indian Evidence Act 1872 / Bharatiya Sakshya Adhiniyam 2023, Supreme Court Rules 2013. **All other statutes** (POCSO, NDPS, MV Act, IT Act, Arbitration and Conciliation Act, GST Acts, RTI Act, NSA, UAPA, PMLA, etc.) must be supplied by the user as PDF before they can be cited. Reader flags missing law PDFs and STOPS.
+- **Constitutional articles + statutes available from training data:** Constitution of India, Code of Civil Procedure 1908, Indian Penal Code 1860 / Bharatiya Nyaya Sanhita 2023, Code of Criminal Procedure 1973 / Bharatiya Nagarik Suraksha Sanhita 2023, Indian Evidence Act 1872 / Bharatiya Sakshya Adhiniyam 2023, Limitation Act 1963, Supreme Court Rules 2013. **All other statutes** (POCSO, NDPS, MV Act, IT Act, Arbitration and Conciliation Act, GST Acts, RTI Act, NSA, UAPA, PMLA, etc.) should be supplied by the user as PDF or flagged in `case-facts.md` Section 7 for user verification / placeholder mode.
 - **Case citations — STRICTER rule than HC plugin.** The Supreme Court itself has flagged AI-generated case citations as the highest-risk content. **Every case citation in the output MUST trace to either: (a) a citation supplied in the user's case folder, or (b) the user's manually-typed citation list.** Drafter NEVER generates a case name + citation pair from memory. If a ground requires support and no user-supplied citation matches, the Drafter writes a `[CITATION NEEDED: <legal proposition>]` placeholder and the Verifier flags it for the advocate to fill.
 - **File-based pipeline.** Each agent writes its output to a file → next agent reads. Auditable chain of custody.
 - **Triple-verify.** Verifier + Refiner + Overseer = 3 independent passes before the draft is shown to the user.
-- **Final draft must be indistinguishable from an AOR-drafted pleading.** No "AI-style" markers: no "I'd be happy to," no bullet-list dumps where prose is expected, no markdown formatting in the .docx body, no first-person framing by the AI.
+- **Final draft must be indistinguishable from an AOR-drafted pleading.** No "AI-style" markers: no "I'd be happy to," no bullet-list dumps where prose is expected, no stray raw markdown syntax outside headings/bold/tables mapped by `pandoc` and `reference.docx`, and no first-person framing by the AI.
 - **The user remains the responsible advocate / AOR.** The plugin is a drafting aid, not a substitute for professional judgment. Every draft must be reviewed before filing.
 
 ## SUPREME COURT FORMATTING CONVENTIONS
@@ -124,10 +113,9 @@ Plus accompanying applications where the case type requires (Condonation of Dela
 ## OUTPUT FORMAT
 
 - **File type:** `.docx` (so the user can open in Word and apply tracked-changes review)
-- **Conversion tool:** pandoc (if installed) with a `reference.docx` template for SC formatting (A4, Times New Roman 14, 1.5 line spacing, 4cm left margin). Fallback: python-docx if pandoc unavailable.
-- **Output filename convention:** `<case-type>_draft-v<N>_<YYYY-MM-DD>.docx`
-   e.g., `slp-civil_draft-v1_2026-05-18.docx`
-- **NEVER overwrite an existing draft.** Each run produces a new versioned file.
+- **Conversion tool:** `save_draft_as_docx` invokes `pandoc` (must be installed) with the bundled `reference.docx` template for SC formatting (A4, Times New Roman 14, 1.5 line spacing, 4cm left margin). If `pandoc` is unavailable, markdown artifacts remain saved via `save_artifact`.
+- **Output filename convention:** `draft-v1.md` / `draft-v1.docx`, `draft-v2.md` / `draft-v2.docx`, and `final-draft.md` / `final-draft.docx` inside the session case folder.
+- **Session isolation:** Each drafting run creates a fresh timestamped case folder via `create_case_folder`, so prior runs are never overwritten; within the active session folder, `save_artifact` and `save_draft_as_docx` update that session's named artifacts idempotently.
 
 ## RECOVERY / AUDIT
 

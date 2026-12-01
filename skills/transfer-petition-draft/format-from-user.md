@@ -11,7 +11,7 @@ For Civil Transfer:
 TRANSFER PETITION (CIVIL) UNDER SECTION 25 OF THE CODE OF CIVIL PROCEDURE, 1908 FOR TRANSFER OF [Case Type & Number] PENDING BEFORE THE [Court Name] AT [Place], [State] TO THE [Receiving Court Name] AT [Receiving Place], [Receiving State].
 
 For Criminal Transfer:
-TRANSFER PETITION (CRIMINAL) UNDER SECTION 406 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 (corresponding to Section 406 of the Code of Criminal Procedure, 1973) FOR TRANSFER OF [Case Type & Number] PENDING BEFORE THE [Court Name] AT [Place], [State] TO THE [Receiving Court Name] AT [Receiving Place], [Receiving State].
+TRANSFER PETITION (CRIMINAL) UNDER SECTION 446 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 (corresponding to Section 406 of the Code of Criminal Procedure, 1973) FOR TRANSFER OF [Case Type & Number] PENDING BEFORE THE [Court Name] AT [Place], [State] TO THE [Receiving Court Name] AT [Receiving Place], [Receiving State].
 ```
 
 ## Section 2 — Grounds for Transfer (canonical phrasing)

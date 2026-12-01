@@ -1,6 +1,6 @@
 # format-from-user.md — SLP (Civil) · canonical drafting baseline
 
-**Status:** Pre-populated with the validated Bombay HC drafting style adapted for Supreme Court conventions. Adapt for your AOR practice if needed. **Drafter will use this baseline if you do not customize.**
+**Status:** Pre-populated with standard Supreme Court of India drafting conventions. Adapt for your AOR practice if needed. **Drafter will use this baseline if you do not customize.**
 
 Style is not copyrighted; only verbatim drafted prose is. The baseline below reflects standard Indian legal-drafting conventions at the Supreme Court of India.
 
@@ -110,7 +110,7 @@ I, [Petitioner Name], aged about [age] years, Occu. [occupation], R/o [address],
 
 1. That I am the Petitioner in the above-titled matter and am well-conversant with the facts of the case.
 
-2. That the contents of the accompanying Special Leave Petition from paragraphs 1 to [N] are true to my personal knowledge / belief; the contents of paragraphs [N+1] to [M] are based on information received from [source] and believed by me to be true.
+2. That the contents of paragraphs 1 to [N] of the accompanying Special Leave Petition are true to my personal knowledge; the contents of paragraphs [N+1] to [M] are based on information received from [source / record] and believed by me to be true; and the legal submissions contained therein are based on legal advice believed to be correct.
 
 3. That no part of this affidavit is false and nothing material has been concealed therefrom.
 

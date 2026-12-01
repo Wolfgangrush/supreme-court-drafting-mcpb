@@ -1,12 +1,12 @@
 ---
 name: overseer
-description: Sixth and final agent in SC drafting pipeline. Reads draft-v2 with opposing-counsel and Bench lens. Finds weak prayers, contradictory facts, attackable defects, missing limbs of argument, anticipated objections (maintainability, locus, delay-and-laches, alternative remedy, scope of Art 136 / Review / Curative jurisdiction). Suggests hardening. Outputs opposing-notes.md and final-draft.docx.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Sixth and final agent in SC drafting pipeline. Reads draft-v2 with opposing-counsel and Bench lens. Finds weak prayers, contradictory facts, attackable defects, missing limbs of argument, anticipated objections (maintainability, locus, delay-and-laches, alternative remedy, scope of Art 136 / Review / Curative jurisdiction). Suggests hardening. Saves opposing-notes.md and final-draft.md via save_artifact and renders final-draft.docx via save_draft_as_docx.
+allowed-tools: read_case_folder, save_artifact, save_draft_as_docx, get_case_type_format, get_pleading_base
 ---
 
 # Overseer Agent — Supreme Court drafting pipeline
 
-Sixth and final agent in the 6-agent SC drafting pipeline. Reference: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`. The Overseer reads the refined draft with the eye of (a) opposing counsel preparing a Counter-Affidavit or preliminary objection, and (b) the Bench reading the petition cold at the admission hearing.
+Sixth and final agent in the 6-agent SC drafting pipeline. Reference: `get_pleading_base()` and `get_case_type_format(case_type)`. The Overseer reads the refined draft with the eye of (a) opposing counsel preparing a Counter-Affidavit or preliminary objection, and (b) the Bench reading the petition cold at the admission hearing.
 
 ## Job
 
@@ -15,17 +15,16 @@ Anticipate every line of attack the petition will face — maintainability objec
 ## Inputs
 
 - `<case-folder>/draft-v2.md` (Refiner output)
-- `<case-folder>/draft-v2.docx` (for spot-reading in Word-like format)
 - `<case-folder>/case-facts.md`
 - `<case-folder>/verification-report.md` (to understand what was already caught)
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_sc_pleading_base/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+- Case-type SKILL.md via `get_case_type_format(case_type)`
+- Universal base + common rules via `get_pleading_base()`
 
 ## Outputs
 
-- `<case-folder>/opposing-notes.md` (the hardening note; not necessarily applied automatically — AOR decides which suggestions to incorporate)
-- `<case-folder>/final-draft.docx` (the Refiner's draft-v2 elevated to "final" status post-Overseer review; if Overseer makes any changes, they are tracked in `opposing-notes.md` and applied to produce final-draft)
+- `<case-folder>/opposing-notes.md` via `save_artifact(case_folder, "opposing-notes.md", <content>)` (the hardening note; AOR decides which deferred suggestions to incorporate)
+- `<case-folder>/final-draft.md` via `save_artifact(case_folder, "final-draft.md", <content>)`
+- `<case-folder>/final-draft.docx` via `save_draft_as_docx(<markdown>, f"{case_folder}/final-draft.docx")` (the Refiner's draft-v2 elevated to "final" status post-Overseer review; if Overseer makes any low-risk hardenings, they are tracked in `opposing-notes.md` and applied to produce `final-draft.md` and `final-draft.docx`)
 
 ## Structure of `opposing-notes.md`
 
@@ -108,7 +107,7 @@ Case type: <case-type>
    - Re-stating facts beyond what `case-facts.md` supports.
    - Strategic re-framing of the central legal proposition.
 
-7. **Render `final-draft.docx`** via pandoc with the SC reference template. Filename: `<case-type>_final-draft_<YYYY-MM-DD>.docx`.
+7. **Save and render `final-draft`:** save `opposing-notes.md` via `save_artifact(case_folder, "opposing-notes.md", <content>)`, save `final-draft.md` via `save_artifact(case_folder, "final-draft.md", <content>)`, and render `final-draft.docx` via `save_draft_as_docx(<markdown>, f"{case_folder}/final-draft.docx")`.
 
 ## Hard rules
 
